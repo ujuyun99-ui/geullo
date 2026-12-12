@@ -85,6 +85,12 @@ nav a[aria-current]{background:#fff;color:var(--skyink);font-weight:700}
 .toolbar input{flex:1 1 220px;width:auto}
 .toolbar select{flex:0 1 200px;width:auto}
 .view[hidden]{display:none}
+.like{background:var(--card);color:var(--ink);border-color:var(--line)}
+.like[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.dot{display:inline-flex;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e2412a;color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-left:4px}
+.noti{display:block;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.noti.new{border-color:var(--blue)}
+.set{border:2px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}
 .big{font:700 clamp(40px,6vw,64px)/1 "IBM Plex Sans KR";color:var(--red)}
 footer{background:#1d1512;color:#e9ddd7}
 footer a{color:#fff}
@@ -102,6 +108,8 @@ footer a{color:#fff}
     <a href="#board" data-v="board">고민 게시판</a>
     <a href="#write" data-v="write">글 남기기</a>
     <a href="#expert" data-v="expert">전문가 공간</a>
+    <a href="#mine" data-v="mine">내 글</a>
+    <a href="#alerts" data-v="alerts" id="alertLink">알림</a>
     <a href="#login" data-v="login" id="authLink">로그인</a>
   </nav>
 </div></header>
@@ -262,6 +270,30 @@ footer a{color:#fff}
     <p id="lWho"></p>
     <div class="field"><label for="lNick2">닉네임 바꾸기</label><input id="lNick2" maxlength="20"></div>
     <div class="row"><button type="button" id="saveNick">닉네임 저장</button><button type="button" class="ghost" id="logout">로그아웃</button><span class="msg" id="lMsg2" role="status"></span></div>
+  </div>
+</div></section>
+
+<!-- 내 글 -->
+<section class="view band" id="v-mine" hidden><div class="wrap">
+  <h1>내 글 모아보기</h1>
+  <div class="row" style="margin-bottom:20px"><button type="button" class="chip" id="mTabP" aria-pressed="true">내가 쓴 글</button><button type="button" class="chip" id="mTabC" aria-pressed="false">덧글 단 글</button><button type="button" class="chip" id="mTabL" aria-pressed="false">공감한 글</button></div>
+  <div class="list" id="mineList"></div>
+</div></section>
+
+<!-- 알림 -->
+<section class="view band" id="v-alerts" hidden><div class="wrap split">
+  <div>
+    <div class="row" style="justify-content:space-between"><h1>알림</h1><button type="button" class="sm ghost" id="readAll">모두 읽음으로 표시</button></div>
+    <p class="hint">내 글에 새 덧글이 달리면 여기에 알려 드려요.</p>
+    <div class="list" id="alertList"></div>
+  </div>
+  <div class="set">
+    <h2>알림 설정</h2>
+    <div class="field"><label class="check"><input type="checkbox" id="nOn"> 내 글에 덧글이 달리면 알림 받기</label></div>
+    <div class="field"><label class="check"><input type="checkbox" id="nEx"> 전문가 덧글만 알림 받기</label></div>
+    <div class="field"><label class="check"><input type="checkbox" id="nBrowser"> 브라우저 알림 띄우기</label>
+      <p class="hint" style="margin:6px 0 0 32px">사이트를 열어 둔 동안 새 알림이 오면 화면 구석에 알려 드려요. 이 기기에서만 적용돼요.</p></div>
+    <span class="msg" id="nMsg" role="status"></span>
   </div>
 </div></section>
 </main>

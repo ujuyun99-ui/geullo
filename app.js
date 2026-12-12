@@ -1,7 +1,7 @@
 {
 const CATS=['일상','관계·가족','마음','진로·학업','직장','법률','돈·재무','건강','기타'];
 const S={sb:null,session:null,me:null,nick:'',admin:false,posts:[],postsReady:false,experts:{},expNames:{},apps:[],appNames:{},myApp:null,
-  cat:'전체',exCat:'전체',route:'home',postId:null,post:null,cmts:[],failed:'',signup:false};
+  cat:'전체',exCat:'전체',mineTab:'p',myCmtIds:[],notis:[],nset:{enabled:true,expert_only:false},notiTimer:null,notiSeen:null,route:'home',postId:null,post:null,cmts:[],failed:'',signup:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>{const t=new Date(v).getTime(),d=new Date(t),n=Date.now()-t;if(n<6e4)return '방금';if(n<36e5)return Math.floor(n/6e4)+'분 전';if(n<864e5)return Math.floor(n/36e5)+'시간 전';return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'};
@@ -22,7 +22,7 @@ function card(p){
   return `<a class="post" href="#post-${esc(p.id)}">
     <div class="meta"><span class="tag">${esc(p.cat)}</span>${ex?`<span class="ok">전문가 답변 ${ex}</span>`:'<span class="wait">답변 기다리는 중</span>'}</div>
     <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
-    <div class="meta" style="margin-top:8px"><span>${p.anon?'익명':esc(p.nickname||'회원')}</span><span>${fmt(p.created_at)}</span><span>덧글 ${p.comment_count}</span></div></a>`;
+    <div class="meta" style="margin-top:8px"><span>${p.anon?'익명':esc(p.nickname||'회원')}</span><span>${fmt(p.created_at)}</span><span>덧글 ${p.comment_count}</span><span>공감 ${p.like_count||0}</span></div></a>`;
 }
 function emptyMsg(t){
   if(S.failed)return `<div class="empty">${esc(S.failed)}</div>`;
@@ -68,7 +68,7 @@ function renderPost(){
     <div class="meta"><span class="tag">${esc(p.cat)}</span><span>${p.anon?'익명':esc(p.nickname||'회원')}</span><span>${fmt(p.created_at)}</span></div>
     <h1 style="margin-top:12px">${esc(p.title)}</h1>
     <div class="body">${esc(p.body)}</div>
-    ${(p.mine||S.admin)?`<div class="row" style="margin-top:16px"><button class="sm ghost" id="delPost">글 지우기</button></div>`:''}</article>`;
+    <div class="row" style="margin-top:16px"><button class="sm like" id="likeBtn" aria-pressed="${!!p.liked}">${p.liked?'공감했어요':'공감해요'} ${p.like_count||0}</button>${(p.mine||S.admin)?`<button class="sm ghost" id="delPost">글 지우기</button>`:''}</div></article>`;
   const c=S.cmts;
   $('cmtHead').textContent='덧글 '+c.length;
   $('cmtList').innerHTML=c.length?c.map(m=>{const ex=m.expert_field;const who=m.author?esc(m.nickname||'회원'):'글쓴이';
@@ -88,9 +88,30 @@ function renderLogin(){
   $('lPw').autocomplete=S.signup?'new-password':'current-password';
   if(inn){$('lWho').textContent=(S.session.user.email||'')+' 계정으로 로그인했어요.';if(document.activeElement!==$('lNick2'))$('lNick2').value=S.nick}
 }
+function loginFirst(t){return `<div class="empty">${t}<br><br><a class="btn" href="#login">로그인하기</a></div>`}
+function renderMine(){
+  [['mTabP','p'],['mTabC','c'],['mTabL','l']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',S.mineTab===k));
+  if(!S.me){$('mineList').innerHTML=loginFirst('로그인하면 내가 쓴 글을 모아 볼 수 있어요.');return}
+  const t=S.mineTab,l=S.posts.filter(p=>t==='p'?p.mine:t==='l'?p.liked:S.myCmtIds.includes(p.id));
+  $('mineList').innerHTML=l.length?l.map(card).join(''):emptyMsg(t==='p'?'아직 쓴 글이 없어요. <a href="#write">글 남기기</a>':t==='l'?'아직 공감한 글이 없어요.':'아직 덧글을 단 글이 없어요.');
+}
+function renderAlerts(){
+  if(!S.me){$('alertList').innerHTML=loginFirst('로그인하면 내 글에 달린 새 덧글을 알려 드려요.');$('readAll').hidden=true;return}
+  $('readAll').hidden=!S.notis.some(n=>!n.read);
+  $('alertList').innerHTML=S.notis.length?S.notis.map(n=>`<a class="noti ${n.read?'':'new'}" href="#post-${esc(n.post_id)}" data-nid="${esc(n.id)}">
+    <div class="meta">${n.from_expert?'<span class="ok">전문가 덧글</span>':'<span class="tag">새 덧글</span>'}<span>${fmt(n.created_at)}</span>${n.read?'':'<b style="color:var(--blue)">새 알림</b>'}</div>
+    <h3 style="margin:6px 0 4px">${esc(n.post_title)}</h3><p class="hint" style="margin:0">${esc(n.preview||'')}</p></a>`).join('')
+    :'<div class="empty">아직 알림이 없어요.</div>';
+  $('nOn').checked=S.nset.enabled;$('nEx').checked=S.nset.expert_only;$('nEx').disabled=!S.nset.enabled;
+  $('nBrowser').checked=!!lsGet('geullo-browser-noti')&&window.Notification?.permission==='granted';
+  $('nBrowser').disabled=!window.Notification;
+  [$('nOn'),$('nEx'),$('nBrowser')].forEach(i=>i.closest('.field').style.opacity=S.me?1:.5);
+}
 function renderAll(){
+  const un=S.notis.filter(n=>!n.read).length;
+  $('alertLink').innerHTML='알림'+(un?`<span class="dot">${un>99?'99+':un}</span>`:'');
   $('authLink').textContent=S.me?'내 정보':'로그인';
-  ({home:renderHome,board:renderBoard,write:()=>{},expert:renderExpert,post:renderPost,login:renderLogin})[S.route]();
+  ({home:renderHome,board:renderBoard,write:()=>{},expert:renderExpert,post:renderPost,login:renderLogin,mine:renderMine,alerts:renderAlerts})[S.route]();
   if(S.route!=='home')renderHome();
 }
 
@@ -129,6 +150,29 @@ async function loadPost(id){
   S.postLoading=false;S.post=p.data||null;S.cmts=c.data||[];
   renderPost();
 }
+async function loadMyCmts(){
+  const {data}=await S.sb.from('comments_view').select('post_id').eq('mine',true);
+  S.myCmtIds=[...new Set((data||[]).map(c=>c.post_id))];if(S.route==='mine')renderMine();
+}
+async function loadNotis(){
+  if(!S.me){S.notis=[];return}
+  const {data,error}=await S.sb.from('notifications_view').select('*').order('created_at',{ascending:false}).limit(50);
+  if(error)return;
+  const fresh=data.filter(n=>!n.read&&S.notiSeen&&!S.notiSeen.has(n.id));
+  S.notiSeen=new Set(data.map(n=>n.id));S.notis=data;
+  if(fresh.length&&lsGet('geullo-browser-noti')&&window.Notification?.permission==='granted'&&document.visibilityState!=='visible'){
+    try{const n=fresh[0];new Notification('글로 소통: '+(n.from_expert?'전문가 덧글':'새 덧글'),{body:n.post_title+(fresh.length>1?` 외 ${fresh.length-1}건`:'')})}catch(e){}
+  }
+  renderAll();
+}
+async function loadNset(){
+  const {data}=await S.sb.from('notify_settings').select('*').eq('user_id',S.me).maybeSingle();
+  S.nset=data?{enabled:data.enabled,expert_only:data.expert_only}:{enabled:true,expert_only:false};
+}
+async function saveNset(){
+  const {error}=await S.sb.from('notify_settings').upsert({user_id:S.me,...S.nset});
+  $('nMsg').textContent=error?'저장하지 못했어요.':'저장했어요.';
+}
 async function onSession(session){
   S.session=session;S.me=session?.user?.id||null;S.admin=false;S.nick='';
   if(S.me){
@@ -137,6 +181,8 @@ async function onSession(session){
     if(pr)S.nick=pr.nickname;
     else{S.nick=session.user.user_metadata?.nickname||'회원';await S.sb.from('profiles').upsert({id:S.me,nickname:S.nick})}
   }
+  S.notis=[];S.notiSeen=null;S.myCmtIds=[];clearInterval(S.notiTimer);
+  if(S.me){loadNset().then(renderAll);loadNotis();S.notiTimer=setInterval(loadNotis,60000);if(S.route==='mine')loadMyCmts()}
   renderAll();loadPosts();loadExperts();loadApps();if(S.postId)loadPost(S.postId);
 }
 
@@ -145,7 +191,8 @@ function route(){
   const h=location.hash.slice(1)||'home';
   let r=h,pid=null;
   if(h.startsWith('post-')){r='post';pid=h.slice(5)}
-  if(!['home','board','write','expert','post','login'].includes(r))r='home';
+  if(!['home','board','write','expert','post','login','mine','alerts'].includes(r))r='home';
+  if(r==='mine'&&S.me)loadMyCmts();
   S.route=r;
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+r);
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===r||(r==='post'&&a.dataset.v==='board')));
@@ -188,6 +235,16 @@ $('cmtForm').addEventListener('submit',async e=>{
 document.addEventListener('click',async e=>{
   const t=e.target;if(!(t instanceof HTMLElement))return;
   const sure=msg=>{if(t.dataset.sure==='1')return true;t.dataset.sure='1';t.textContent=msg;return false};
+  if(t.id==='likeBtn'){
+    if(!S.me){location.hash='login';return}
+    const p=S.post,on=!p.liked;t.disabled=true;
+    const {error}=on?await S.sb.from('likes').insert({post_id:p.id}):await S.sb.from('likes').delete().eq('post_id',p.id).eq('user_id',S.me);
+    t.disabled=false;
+    if(!error){p.liked=on;p.like_count=(p.like_count||0)+(on?1:-1);const q=S.posts.find(x=>x.id===p.id);if(q){q.liked=on;q.like_count=p.like_count}renderPost()}
+    return}
+  const na=t.closest('[data-nid]');
+  if(na){const n=S.notis.find(x=>x.id===na.dataset.nid);if(n&&!n.read){n.read=true;S.sb.from('notifications').update({read:true}).eq('id',n.id).then(()=>{});renderAll()}}
+  if(t.id==='readAll'){const ids=S.notis.filter(n=>!n.read).map(n=>n.id);S.notis.forEach(n=>n.read=true);renderAll();if(ids.length)await S.sb.from('notifications').update({read:true}).in('id',ids)}
   if(t.id==='delPost'){if(!sure('정말 지울까요? 한 번 더 누르세요'))return;
     const {error}=await S.sb.from('posts').delete().eq('id',S.post.id);
     if(error)t.textContent='지우지 못했어요';else{await loadPosts();location.hash='board'}}
@@ -238,6 +295,18 @@ $('saveNick').onclick=async()=>{
   $('lMsg2').textContent=error?'저장하지 못했어요.':'저장했어요.';if(!error){S.nick=n;loadPosts()}
 };
 
+[['mTabP','p'],['mTabC','c'],['mTabL','l']].forEach(([id,k])=>$(id).onclick=()=>{S.mineTab=k;renderMine()});
+$('nOn').onchange=()=>{if(!S.me)return;S.nset.enabled=$('nOn').checked;renderAlerts();saveNset()};
+$('nEx').onchange=()=>{if(!S.me)return;S.nset.expert_only=$('nEx').checked;saveNset()};
+$('nBrowser').onchange=async()=>{
+  const want=$('nBrowser').checked;
+  if(!want){lsSet('geullo-browser-noti',false);$('nMsg').textContent='브라우저 알림을 껐어요.';return}
+  let perm=Notification.permission;
+  if(perm==='default')try{perm=await Notification.requestPermission()}catch(e){}
+  if(perm==='granted'){lsSet('geullo-browser-noti',true);$('nMsg').textContent='브라우저 알림을 켰어요.'}
+  else{$('nBrowser').checked=false;$('nMsg').textContent='브라우저에서 알림이 차단되어 있어요. 주소창 왼쪽 자물쇠 아이콘에서 알림을 허용해 주세요.'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.me)loadNotis()});
 $('q').addEventListener('input',renderBoard);$('status').addEventListener('change',renderBoard);
 
 // boot
