@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글로 소통</title>
+<meta name="description" content="고민이나 하고 싶은 이야기를 글로 남기면 전문가가 덧글로 의견을 남겨 주는 곳.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17100e);--ink:light-dark(#1d1512,#f6eee9);--mute:light-dark(#6b5d57,#b9a9a2);
+--red:light-dark(#e2412a,#c9361f);--paper:light-dark(#fff3c4,#2a211a);--blue:light-dark(#1b3bd1,#8aa2ff);
+--line:light-dark(#eadfd9,#3a2c27);--card:light-dark(#ffffff,#211815);--soft:light-dark(#fff8e1,#221a15);--sky:light-dark(#9ad8ff,#5fb4e6);--skyink:#0f2a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;line-height:1.15;margin:0 0 .5em;word-break:keep-all}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px}
+p{margin:0 0 1em;word-break:keep-all}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost,button.ghost{background:transparent;color:var(--ink)}
+button.sm{min-height:36px;padding:4px 14px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+textarea{min-height:200px;resize:vertical;line-height:1.7}
+label{font-weight:700;display:block;margin:0 0 6px}
+.field{margin-bottom:18px}
+.hint{color:var(--mute);font-size:14px}
+
+/* nav */
+header{position:sticky;top:0;z-index:5;background:var(--sky);color:var(--skyink)}
+header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap;max-width:none}
+.logo{font-family:"IBM Plex Sans KR";font-weight:700;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500}
+nav a[aria-current]{background:#fff;color:var(--skyink);font-weight:700}
+
+/* hero */
+.hero{background:var(--sky);color:var(--skyink);padding-top:clamp(20px,3vw,48px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:18px;max-width:34em;opacity:.95}
+.hero .btn{background:var(--skyink);color:#fff;border-color:var(--skyink)}
+.hero .btn.ghost{background:transparent;color:var(--skyink)}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step b{display:flex;width:52px;height:52px;border-radius:50%;background:var(--paper);color:var(--red);font:700 22px "IBM Plex Sans KR";align-items:center;justify-content:center;margin-bottom:14px}
+.paper{background:var(--paper)}
+.cats{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:inherit;font-weight:500;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+
+/* cards */
+.list{display:grid;gap:14px}
+.post{display:block;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 20px}
+.post:hover{border-color:var(--ink)}
+.post h3{margin:6px 0}
+.post p{color:var(--mute);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);align-items:center}
+.tag{font-size:13px;font-weight:700;color:var(--red);background:var(--soft);padding:2px 10px;border-radius:999px}
+.ok{font-size:13px;font-weight:700;color:#fff;background:var(--blue);padding:2px 10px;border-radius:999px}
+.wait{font-size:13px;font-weight:700;color:var(--mute);border:1px solid var(--line);padding:1px 10px;border-radius:999px}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--mute)}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--mute);margin-bottom:16px}
+
+/* detail */
+.letter{background:var(--paper);border-radius:4px 24px 4px 4px;padding:clamp(20px,4vw,44px);background-image:repeating-linear-gradient(transparent 0 33px,light-dark(#f0dc93,#3a2d22) 33px 34px);background-position:0 12px}
+.body{white-space:pre-wrap;font-size:17px;line-height:34px;overflow-wrap:anywhere}
+.cmt{border-left:4px solid var(--line);padding:6px 0 6px 18px;margin:0 0 22px}
+.cmt.ex{border-color:var(--blue)}
+.cmt .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.badge{color:var(--blue);font-weight:700}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.toolbar input{flex:1 1 220px;width:auto}
+.toolbar select{flex:0 1 200px;width:auto}
+.view[hidden]{display:none}
+.big{font:700 clamp(40px,6vw,64px)/1 "IBM Plex Sans KR";color:var(--red)}
+footer{background:#1d1512;color:#e9ddd7}
+footer a{color:#fff}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{width:22px;height:22px}
+.msg{min-height:1.5em;font-weight:500;color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.post{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="6" width="22" height="16" rx="3" fill="#fff"/><path d="M4 8l10 7 10-7" stroke="#e2412a" stroke-width="2.4" fill="none"/></svg>글로 소통</a>
+  <nav aria-label="주요 메뉴">
+    <a href="#home" data-v="home">소개</a>
+    <a href="#board" data-v="board">고민 게시판</a>
+    <a href="#write" data-v="write">글 남기기</a>
+    <a href="#expert" data-v="expert">전문가 공간</a>
+    <a href="#login" data-v="login" id="authLink">로그인</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- 소개 -->
+<section class="view" id="v-home">
+  <div class="hero band"><div class="wrap">
+    <div>
+      <h1>털어놓기 어려운 이야기, 글로 남기면 전문가가 답해요</h1>
+      <p>고민, 막막한 문제 상황, 그냥 누군가에게 하고 싶은 이야기. 글로 차분히 적어 두면 그 분야의 전문가들이 덧글로 의견을 남겨 드려요. 얼굴을 마주하지 않아도, 천천히 생각을 정리하며 대화할 수 있어요.</p>
+      <div class="row"><a class="btn" href="#write">글 남기기</a><a class="btn ghost" href="#board">다른 고민 둘러보기</a></div>
+    </div>
+    <svg viewBox="0 0 560 440" role="img" aria-label="편지지에 적힌 고민 글과 그 아래 달린 전문가 덧글 말풍선">
+      <ellipse cx="280" cy="420" rx="230" ry="14" fill="#4f9ccc"/>
+      <g transform="rotate(-4 250 220)">
+        <rect x="70" y="40" width="330" height="360" rx="6" fill="#3d7fb0"/>
+        <rect x="60" y="30" width="330" height="360" rx="6" fill="#fff3c4"/>
+        <path d="M330 30h60v60z" fill="#f0dc93"/>
+        <g stroke="#ecd58a" stroke-width="2">
+          <path d="M90 100h270M90 134h270M90 168h270M90 202h270M90 236h270M90 270h270M90 304h270M90 338h270"/>
+        </g>
+        <text x="90" y="80" font-family="IBM Plex Sans KR, sans-serif" font-weight="700" font-size="22" fill="#1d1512">요즘 고민이 있어요</text>
+        <g stroke="#6b5d57" stroke-width="5" stroke-linecap="round">
+          <path d="M92 124h220M92 158h250M92 192h180M92 226h236M92 260h120"/>
+        </g>
+        <text x="92" y="330" font-family="Noto Sans KR, sans-serif" font-size="15" fill="#6b5d57">익명 · 진로·학업</text>
+      </g>
+      <g>
+        <path d="M300 250h210a18 18 0 0 1 18 18v74a18 18 0 0 1-18 18H360l-26 24 4-24h-38a18 18 0 0 1-18-18v-74a18 18 0 0 1 18-18z" fill="#1b3bd1"/>
+        <circle cx="318" cy="276" r="12" fill="#8aa2ff"/>
+        <text x="338" y="282" font-family="IBM Plex Sans KR, sans-serif" font-weight="700" font-size="16" fill="#fff">전문가 덧글</text>
+        <g stroke="#c7d2ff" stroke-width="5" stroke-linecap="round"><path d="M306 310h190M306 336h140"/></g>
+      </g>
+      <g>
+        <path d="M388 140h130a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16h-24l4 20-24-20h-86a16 16 0 0 1-16-16v-44a16 16 0 0 1 16-16z" fill="#fff"/>
+        <text x="390" y="184" font-family="Noto Sans KR, sans-serif" font-weight="500" font-size="16" fill="#1d1512">공감해요</text>
+        <circle cx="500" cy="178" r="8" fill="#e2412a"/>
+      </g>
+      <g transform="rotate(32 470 70)">
+        <rect x="430" y="20" width="16" height="120" rx="3" fill="#1d1512"/>
+        <rect x="430" y="20" width="6" height="120" fill="#4a3b35"/>
+        <path d="M430 140l8 22 8-22z" fill="#f0dc93"/>
+        <rect x="430" y="10" width="16" height="16" rx="3" fill="#fff"/>
+      </g>
+    </svg>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>세 단계면 충분해요</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>글로 남기기</h3><p>고민이나 상황을 편하게 적어요. 분야를 고르고, 원하면 이름 대신 익명으로 올릴 수 있어요.</p></div>
+      <div class="step"><b>2</b><h3>전문가의 덧글</h3><p>상담, 법률, 진로, 재무 같은 분야의 전문가가 글을 읽고 덧글로 의견을 남겨요. 전문가 덧글에는 파란 표시가 붙어요.</p></div>
+      <div class="step"><b>3</b><h3>이어지는 대화</h3><p>궁금한 점은 덧글로 다시 물어보세요. 다른 사람들도 공감과 경험을 나눌 수 있어요.</p></div>
+    </div>
+  </div></div>
+
+  <div class="band paper"><div class="wrap split">
+    <div>
+      <h2>어떤 이야기든 괜찮아요</h2>
+      <p>분야별로 글을 모아 두어서, 그 분야를 잘 아는 전문가가 빠르게 찾아 읽을 수 있어요.</p>
+      <div class="cats" id="homeCats"></div>
+    </div>
+    <div>
+      <h2>최근 올라온 고민</h2>
+      <div class="list" id="recent"></div>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap split">
+    <div><div class="big" id="statPosts">0</div><p class="hint">지금까지 남겨진 글</p></div>
+    <div><div class="big" id="statExperts">0</div><p class="hint">활동 중인 전문가</p></div>
+  </div></div>
+</section>
+
+<!-- 게시판 -->
+<section class="view band" id="v-board" hidden><div class="wrap">
+  <div class="row" style="justify-content:space-between"><h1>고민 게시판</h1><a class="btn" href="#write">글 남기기</a></div>
+  <div class="cats" id="boardCats" aria-label="분야 고르기"></div>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="제목이나 내용으로 찾기" aria-label="검색">
+    <select id="status" aria-label="답변 상태"><option value="all">모든 글</option><option value="wait">전문가 답변 기다리는 글</option><option value="done">전문가 답변 받은 글</option></select>
+  </div>
+  <div class="list" id="boardList"></div>
+</div></section>
+
+<!-- 글쓰기 -->
+<section class="view band" id="v-write" hidden><div class="wrap split">
+  <div>
+    <h1>글 남기기</h1>
+    <p>정리되지 않은 마음도 괜찮아요. 상황, 지금 느끼는 것, 듣고 싶은 의견을 차례로 적으면 전문가가 더 정확하게 답할 수 있어요.</p>
+    <div class="note">이름, 연락처, 주민등록번호처럼 나를 알아볼 수 있는 정보는 적지 마세요. 위급한 상황이라면 글을 기다리지 말고 바로 112, 119나 자살예방상담전화 109로 연락하세요.</div>
+  </div>
+  <form id="writeForm" novalidate>
+    <div class="field"><label for="wCat">분야</label><select id="wCat"></select></div>
+    <div class="field"><label for="wTitle">제목</label><input id="wTitle" maxlength="80" placeholder="한 줄로 요약해 주세요"></div>
+    <div class="field"><label for="wBody">내용</label><textarea id="wBody" maxlength="5000" placeholder="어떤 상황인지, 무엇이 가장 고민인지 적어 주세요."></textarea><div class="hint" id="wCount">0 / 5000</div></div>
+    <div class="field"><label class="check"><input type="checkbox" id="wAnon" checked> 익명으로 올리기</label></div>
+    <div class="row"><button type="submit" id="wSubmit">올리기</button><span class="msg" id="wMsg" role="status"></span></div>
+    <p class="hint">쓰던 내용은 이 브라우저에 임시 저장돼요.</p>
+  </form>
+</div></section>
+
+<!-- 상세 -->
+<section class="view band" id="v-post" hidden><div class="wrap" style="max-width:860px">
+  <p><a href="#board">← 게시판으로</a></p>
+  <div id="postBox"></div>
+  <h2 style="margin-top:40px" id="cmtHead">덧글</h2>
+  <div id="cmtList"></div>
+  <form id="cmtForm" novalidate>
+    <div class="field"><label for="cBody" id="cLabel">덧글 남기기</label><textarea id="cBody" style="min-height:120px" maxlength="3000" placeholder="의견이나 경험을 나눠 주세요."></textarea></div>
+    <div class="row"><button type="submit" id="cSubmit">덧글 남기기</button><span class="msg" id="cMsg" role="status"></span></div>
+  </form>
+</div></section>
+
+<!-- 전문가 -->
+<section class="view band" id="v-expert" hidden><div class="wrap">
+  <h1>전문가 공간</h1>
+  <p style="max-width:40em">답변을 기다리는 글을 모아 두었어요. 전문가로 등록된 분이 남긴 덧글에는 파란 <span class="badge">전문가</span> 표시와 전문 분야가 함께 보여요.</p>
+  <div class="split" style="margin-top:28px">
+    <div>
+      <h2>답변을 기다리는 글</h2>
+      <div class="cats" id="exCats"></div>
+      <div class="list" id="waitList" style="margin-top:16px"></div>
+    </div>
+    <div>
+      <div id="meExpert"></div>
+      <form id="applyForm" class="letter" novalidate>
+        <h2>전문가로 참여하기</h2>
+        <p class="hint">신청하면 운영자가 확인한 뒤 전문가로 등록해요.</p>
+        <div class="field"><label for="aField">전문 분야</label><select id="aField"></select></div>
+        <div class="field"><label for="aTitle">직함 또는 자격</label><input id="aTitle" maxlength="60" placeholder="예: 임상심리전문가, 변호사, 진로상담사"></div>
+        <div class="field"><label for="aIntro">간단한 소개</label><textarea id="aIntro" style="min-height:110px" maxlength="600" placeholder="경력이나 주로 돕고 싶은 고민을 적어 주세요."></textarea></div>
+        <div class="row"><button type="submit" id="aSubmit">신청하기</button><span class="msg" id="aMsg" role="status"></span></div>
+      </form>
+      <div id="adminBox" hidden style="margin-top:32px">
+        <h2>운영자: 전문가 관리</h2>
+        <h3>신청 목록</h3><div id="appList"></div>
+        <h3 style="margin-top:24px">등록된 전문가</h3><div id="exList"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 로그인 -->
+<section class="view band" id="v-login" hidden><div class="wrap" style="max-width:520px">
+  <h1 id="lHead">로그인</h1>
+  <div id="lIn">
+    <div class="row" style="margin-bottom:20px"><button type="button" class="chip" id="tabIn" aria-pressed="true">로그인</button><button type="button" class="chip" id="tabUp" aria-pressed="false">회원가입</button></div>
+    <form id="loginForm" novalidate>
+      <div class="field" id="nickField" hidden><label for="lNick">닉네임</label><input id="lNick" maxlength="20" placeholder="게시판에 보일 이름"></div>
+      <div class="field"><label for="lEmail">이메일</label><input id="lEmail" type="email" autocomplete="email"></div>
+      <div class="field"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password" placeholder="6자 이상"></div>
+      <div class="row"><button type="submit" id="lSubmit">로그인</button><span class="msg" id="lMsg" role="status"></span></div>
+    </form>
+  </div>
+  <div id="lOut" hidden>
+    <p id="lWho"></p>
+    <div class="field"><label for="lNick2">닉네임 바꾸기</label><input id="lNick2" maxlength="20"></div>
+    <div class="row"><button type="button" id="saveNick">닉네임 저장</button><button type="button" class="ghost" id="logout">로그아웃</button><span class="msg" id="lMsg2" role="status"></span></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap split">
+  <div><div class="logo" style="margin-bottom:8px">글로 소통</div><p>고민을 글로 나누고, 전문가의 의견을 듣는 곳.</p></div>
+  <div><p>전문가 덧글은 참고용 의견이에요. 법률, 의료 같은 중요한 결정은 직접 상담을 받아 보세요.<br>위급할 때: 112(경찰), 119(구급), 109(자살예방상담전화)</p></div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
